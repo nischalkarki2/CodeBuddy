@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Level {{ level.id }}: {{ level.title }} | CodeBuddy{% endblock %}
+
+{% block content %}
+<section class="level-hero lvl-{{ level.id }}">
+  <div class="level-hero-emoji" aria-hidden="true">{{ level.emoji }}</div>
+  <div>
+    <p class="level-num">Level {{ '%02d' % level.id }}</p>
+    <h1>{{ level.title }}</h1>
+    <p>{{ level.intro }}</p>
+    <p class="status-line">
+      <span class="pill {{ 'pill-done' if info.status == 'completed' else 'pill-progress' }}" id="level-status">
+        {% if info.status == 'completed' %}✅ COMPLETED{% elif info.status == 'in_progress' %}⏳ IN PROGRESS{% else %}▶ AVAILABLE{% endif %}
+      </span>
+      <span id="task-count">{{ info.tasks_done }} of {{ info.tasks_total }} challenges done</span>
+    </p>
+    <div class="progress progress-light" role="progressbar" aria-label="Level progress" aria-valuemin="0" aria-valuemax="{{ info.tasks_total }}" aria-valuenow="{{ info.tasks_done }}" id="level-progress"><span style="width: {{ (100 * info.tasks_done / info.tasks_total)|round|int }}%"></span></div>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="learn-title">
+  <h2 id="learn-title">📖 Let's learn</h2>
+  {% for paragraph in level.explain %}<p>{{ paragraph }}</p>{% endfor %}
+</section>
+
+<section class="panel" aria-labelledby="example-title">
+  <h2 id="example-title">👀 {{ level.example_title }}</h2>
+  <pre class="code-block"><code>{{ level.example_code }}</code></pre>
+  {% if level.example_output %}
+    <p class="output-label">What the computer shows:</p>
+    <pre class="output-block"><code>{{ level.example_output }}</code></pre>
+  {% endif %}
+</section>
+
+<section aria-labelledby="challenge-title">
+  <h2 id="challenge-title" class="on-dark">🎮 Your challenges</h2>
+  <div id="challenge-host"></div>
+</section>
+
+<section class="complete-banner" id="complete-banner" {% if info.status != 'completed' %}hidden{% endif %} role="status">
+  <h2>🎉 Level {{ level.id }} complete!</h2>
+  <p id="complete-text">Great job! You can come back to this level any time to practise.</p>
+  {% if level.id == LEVEL_COUNT %}
+    <a class="btn btn-yellow btn-big" href="{{ url_for('certificate') }}">🎓 Get my certificate</a>
+  {% endif %}
+</section>
+
+<nav class="level-nav" aria-label="Level navigation">
+  {% if prev_url %}
+    <a class="btn btn-light" href="{{ prev_url }}">← Previous Level</a>
+  {% else %}
+    <a class="btn btn-light" href="{{ url_for('index') }}">← All levels</a>
+  {% endif %}
+  {% if level.id < LEVEL_COUNT %}
+    <a class="btn btn-yellow {{ '' if next_url else 'btn-locked' }}" id="next-level-btn"
+       href="{{ next_url or '#challenge-title' }}" {% if not next_url %}aria-disabled="true"{% endif %}>
+      {{ 'Next Level →' if next_url else '🔒 Finish the challenges to unlock Level ' ~ (level.id + 1) }}
+    </a>
+  {% else %}
+    <a class="btn btn-yellow {{ '' if next_url else 'btn-locked' }}" id="next-level-btn"
+       href="{{ next_url or '#challenge-title' }}" {% if not next_url %}aria-disabled="true"{% endif %}>
+      {{ '🎓 Certificate' if next_url else '🔒 Finish the challenges to unlock your certificate' }}
+    </a>
+  {% endif %}
+</nav>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.CB_LEVEL = {{ payload|tojson }};
+  initLevelPage(window.CB_LEVEL);
+</script>
+{% endblock %}

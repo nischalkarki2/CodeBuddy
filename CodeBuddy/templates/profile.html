@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}My Profile | CodeBuddy{% endblock %}
+
+{% block content %}
+<section class="page-title">
+  <h1>👤 {{ student.name }}</h1>
+  <p>Username: <strong>{{ student.username }}</strong> &nbsp;·&nbsp; Age: <strong>{{ student.age }}</strong></p>
+</section>
+
+<section class="stats" aria-label="My numbers">
+  <div class="stat"><span class="stat-icon" aria-hidden="true">⭐</span><strong>{{ student.xp }}</strong><span>Total XP</span></div>
+  <div class="stat"><span class="stat-icon" aria-hidden="true">✅</span><strong>{{ completed }} / {{ LEVEL_COUNT }}</strong><span>Levels completed</span></div>
+  <div class="stat"><span class="stat-icon" aria-hidden="true">🏅</span><strong>{{ earned|length }} / {{ badges|length }}</strong><span>Badges earned</span></div>
+</section>
+
+<section class="panel">
+  <h2>Overall progress</h2>
+  <div class="progress" role="progressbar" aria-label="Overall progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ percent }}"><span style="width: {{ percent }}%"></span></div>
+  <p class="muted">{{ percent }}% of the journey complete</p>
+  <ul class="level-checklist">
+    {% for level in levels %}
+      {% set info = overview[level.id] %}
+      <li class="{{ info.status }}">
+        <span aria-hidden="true">{{ '✅' if info.status == 'completed' else ('⏳' if info.status == 'in_progress' else ('▶' if info.status == 'available' else '🔒')) }}</span>
+        Level {{ level.id }}: {{ level.title }}
+        <small>{{ info.status|replace('_', ' ')|upper }}</small>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="panel">
+  <h2>My badges</h2>
+  <div class="badge-row">
+    {% for badge in badges %}
+      <span class="badge-chip {{ 'earned' if badge.name in earned else 'locked' }}">{{ badge.icon if badge.name in earned else '🔒' }} {{ badge.name }}</span>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Update my details</h2>
+  <form method="post" action="{{ url_for('profile') }}" class="profile-form" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="name">Student name</label>
+    <input id="name" name="name" type="text" maxlength="40" required value="{{ form_name }}">
+    <label for="age">Age</label>
+    <input id="age" name="age" type="number" min="{{ min_age }}" max="{{ max_age }}" required value="{{ form_age }}">
+    <button class="btn btn-yellow" type="submit">Save changes</button>
+  </form>
+</section>
+{% endblock %}

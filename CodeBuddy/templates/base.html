@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}CodeBuddy: Learn to code by playing{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='images/mascot.svg') }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header no-print">
+    <nav class="navbar" aria-label="Main menu">
+      <a class="logo" href="{{ url_for('index') }}" aria-label="CodeBuddy home">
+        <img src="{{ url_for('static', filename='images/mascot.svg') }}" alt="" width="38" height="38">
+        <span>Code<b>Buddy</b></span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">
+        <span class="sr-only">Open menu</span>☰
+      </button>
+      <ul class="nav-links" id="nav-links">
+        {% set page = request.endpoint %}
+        <li><a href="{{ url_for('index') }}" class="{{ 'active' if page == 'index' }}">🏠 Home</a></li>
+        <li><a href="{{ url_for('codelab') }}" class="{{ 'active' if page == 'codelab' }}">💻 Code Lab</a></li>
+        <li><a href="{{ url_for('quiz') }}" class="{{ 'active' if page == 'quiz' }}">❓ Quiz</a></li>
+        <li><a href="{{ url_for('robot') }}" class="{{ 'active' if page == 'robot' }}">🤖 Robot</a></li>
+        <li><a href="{{ url_for('rewards') }}" class="{{ 'active' if page == 'rewards' }}">🏅 Rewards</a></li>
+        {% if student %}
+          <li><a href="{{ url_for('profile') }}" class="{{ 'active' if page == 'profile' }}">👤 Profile</a></li>
+          <li>
+            <form method="post" action="{{ url_for('logout') }}" class="inline-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="nav-btn">Log out</button>
+            </form>
+          </li>
+        {% else %}
+          <li><a href="{{ url_for('login') }}" class="{{ 'active' if page == 'login' }}">Login</a></li>
+          <li><a href="{{ url_for('signup') }}" class="nav-cta {{ 'active' if page == 'signup' }}">Sign Up</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main" class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-wrap no-print" role="status">
+          {% for category, message in messages %}
+            <p class="flash flash-{{ category }}">{{ message }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer no-print">
+    <p>🚀 CodeBuddy is a learning prototype. Before real children use it, it needs parental consent, privacy protection and a security review.</p>
+  </footer>
+
+  <div class="toast-area" id="toast-area" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

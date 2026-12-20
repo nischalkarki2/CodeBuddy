@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Code Lab | CodeBuddy{% endblock %}
+
+{% block content %}
+<section class="page-title">
+  <h1>💻 Code Lab</h1>
+  <p>Read each small Python program, understand every line, then solve the challenge. Each new challenge you solve earns <strong>{{ xp }} XP</strong>.</p>
+  <p class="safe-note">The Code Lab uses safe, ready-made challenges. Nothing you type is ever run on the server.</p>
+</section>
+
+{% for challenge in challenges %}
+<section class="panel lab-card" aria-labelledby="lab-title-{{ challenge.id }}">
+  <h2 id="lab-title-{{ challenge.id }}">{{ loop.index }}. {{ challenge.title }}
+    <span class="pill pill-done" id="lab-done-{{ challenge.id }}" {% if challenge.id not in solved %}hidden{% endif %}>✅ SOLVED</span>
+  </h2>
+  <div class="lab-grid">
+    <div>
+      <p class="output-label">The program</p>
+      <pre class="code-block"><code>{{ challenge.code }}</code></pre>
+    </div>
+    <div>
+      <p class="output-label">What each line does</p>
+      <ul class="line-list">
+        {% for code_line, meaning in challenge.lines %}
+          <li><code>{{ code_line.strip() }}</code><span>{{ meaning }}</span></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="lab-question" id="lab-q-{{ challenge.id }}"></div>
+</section>
+{% endfor %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  initCodeLab({{ challenges|tojson }}, {{ solved|tojson }});
+</script>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Certificate | CodeBuddy{% endblock %}
+{% block body_class %}certificate-page{% endblock %}
+
+{% block content %}
+{% if not unlocked %}
+  <section class="auth-card center">
+    <div class="auth-mascot" aria-hidden="true">🔒</div>
+    <h1>Certificate locked</h1>
+    <p>Complete all {{ LEVEL_COUNT }} levels to unlock your Coding Champion certificate.</p>
+    <p><strong>{{ completed }} of {{ LEVEL_COUNT }}</strong> levels completed so far.</p>
+    <a class="btn btn-yellow" href="{{ url_for('index') }}">Back to my levels</a>
+  </section>
+{% else %}
+  <div class="cert-actions no-print">
+    <button class="btn btn-yellow btn-big" type="button" id="print-btn">🖨️ Print Certificate</button>
+    <p class="muted-light">Tip: in the print window choose "Save as PDF". Landscape is set for you.</p>
+  </div>
+
+  <div class="certificate-wrap">
+    <article class="certificate" aria-label="Certificate of Achievement">
+      <div class="cert-border">
+        <p class="cert-brand"><img src="{{ url_for('static', filename='images/mascot.svg') }}" alt="" width="44" height="44"> <span>Code<b>Buddy</b></span></p>
+        <h1>Certificate of Achievement</h1>
+        <p class="cert-line">This certificate is proudly presented to</p>
+        <p class="cert-name">{{ student.name }}</p>
+        <p class="cert-line">has completed all eight levels of the CodeBuddy coding adventure<br>and has earned the title</p>
+        <p class="cert-title">🏆 Coding Champion 🏆</p>
+        <div class="cert-foot">
+          <div><span class="cert-sign">{{ completed_at|pretty_date }}</span><small>Date completed</small></div>
+          <div><span class="cert-sign">CodeBuddy Team</span><small>Awarded by</small></div>
+        </div>
+        <p class="cert-fine">This is a CodeBuddy project certificate. It is not an officially accredited qualification.</p>
+      </div>
+    </article>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Sign up | CodeBuddy{% endblock %}
+
+{% block content %}
+<section class="auth-card">
+  <div class="auth-mascot" aria-hidden="true">🤖</div>
+  <h1>Join CodeBuddy</h1>
+  <p class="muted">Make your coder account. We only ask for what we need.</p>
+
+  <form method="post" action="{{ url_for('signup') }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="name">Student name</label>
+    <input id="name" name="name" type="text" maxlength="40" autocomplete="name" required value="{{ form.name }}">
+
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" maxlength="20" autocomplete="username" required value="{{ form.username }}" aria-describedby="username-help">
+    <small id="username-help">3 to 20 letters, numbers or underscores. Do not use your full real name.</small>
+
+    <label for="age">Age</label>
+    <input id="age" name="age" type="number" min="{{ min_age }}" max="{{ max_age }}" inputmode="numeric" required value="{{ form.age }}">
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" minlength="{{ min_password }}" maxlength="100" autocomplete="new-password" required aria-describedby="password-help">
+    <small id="password-help">At least {{ min_password }} characters.</small>
+
+    <label class="check">
+      <input type="checkbox" name="consent" value="yes" required>
+      <span>A parent, guardian or teacher knows I am signing up.</span>
+    </label>
+
+    <button class="btn btn-yellow btn-big" type="submit">Create my account</button>
+  </form>
+
+  <p class="privacy-note">🔒 This is a prototype. Before real children use it, it needs parental consent, privacy protections and a security review.</p>
+  <p class="muted">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+</section>
+{% endblock %}

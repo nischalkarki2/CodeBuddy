@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    <h1>Hey, Young Coder!</h1>
+    <p class="hero-sub">Learn coding, solve puzzles and become a coding superstar!</p>
+    <a class="btn btn-yellow btn-big" href="{{ start_url }}">🚀 START ADVENTURE</a>
+  </div>
+  <img class="hero-mascot" src="{{ url_for('static', filename='images/mascot.svg') }}" alt="CodeBuddy, a friendly coding robot mascot waving hello" width="220" height="240">
+</section>
+
+<section class="stats" aria-label="Your stats">
+  <div class="stat"><span class="stat-icon" aria-hidden="true">⭐</span><strong id="stat-xp">{{ stats.xp }}</strong><span>Total XP</span></div>
+  <div class="stat"><span class="stat-icon" aria-hidden="true">🎯</span><strong>{{ stats.activities }}</strong><span>Activities completed</span></div>
+  <div class="stat"><span class="stat-icon" aria-hidden="true">🏅</span><strong>{{ stats.badges }}</strong><span>Badges unlocked</span></div>
+</section>
+{% if not student %}
+  <p class="guest-note"><a href="{{ url_for('signup') }}">Sign up</a> or <a href="{{ url_for('login') }}">log in</a> to save your XP, badges and progress.</p>
+{% endif %}
+
+<section aria-labelledby="levels-title">
+  <div class="section-head">
+    <h2 id="levels-title">Your Learning Journey</h2>
+    <div class="overall">
+      <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ percent }}" aria-label="Overall progress"><span style="width: {{ percent }}%"></span></div>
+      <small>{{ completed }} of {{ LEVEL_COUNT }} levels complete</small>
+    </div>
+  </div>
+
+  <div class="level-grid">
+    {% for level in levels %}
+      {% set info = overview[level.id] %}
+      <article class="level-card lvl-{{ level.id }} is-{{ info.status }}">
+        <div class="level-top">
+          <span class="level-num">Level {{ '%02d' % level.id }}</span>
+          {% if info.status == 'completed' %}<span class="pill pill-done">✅ COMPLETED</span>
+          {% elif info.status == 'in_progress' %}<span class="pill pill-progress">⏳ IN PROGRESS</span>
+          {% elif info.status == 'available' %}<span class="pill pill-open">▶ AVAILABLE</span>
+          {% else %}<span class="pill pill-locked">🔒 LOCKED</span>{% endif %}
+        </div>
+        <div class="level-emoji" aria-hidden="true">{{ level.emoji }}</div>
+        <h3>{{ level.title }}</h3>
+        <p>{{ level.short }}</p>
+        <p class="level-status">
+          {% if info.status == 'completed' %}⭐⭐⭐ All {{ info.tasks_total }} challenges done
+          {% elif info.status == 'locked' %}Finish Level {{ level.id - 1 }} to unlock
+          {% else %}{{ info.tasks_done }} of {{ info.tasks_total }} challenges done{% endif %}
+        </p>
+        {% if info.status == 'locked' %}
+          <a class="btn btn-locked" href="{{ url_for('level_page', level_id=level.id) if student else url_for('signup') }}">🔒 Locked</a>
+        {% elif not student %}
+          <a class="btn btn-yellow" href="{{ url_for('signup') }}">Sign up to play</a>
+        {% elif info.status == 'completed' %}
+          <a class="btn btn-light" href="{{ url_for('level_page', level_id=level.id) }}">Review level</a>
+        {% elif info.status == 'in_progress' %}
+          <a class="btn btn-yellow" href="{{ url_for('level_page', level_id=level.id) }}">Continue</a>
+        {% else %}
+          <a class="btn btn-yellow" href="{{ url_for('level_page', level_id=level.id) }}">Start level</a>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="banners">
+  <a class="banner banner-cert" href="{{ url_for('certificate') if student else url_for('login') }}">
+    <span class="banner-icon" aria-hidden="true">🎓</span>
+    <span><strong>Coding Champion Certificate</strong><br>Finish all eight levels to unlock your own printable certificate.</span>
+  </a>
+  <a class="banner banner-rewards" href="{{ url_for('rewards') if student else url_for('login') }}">
+    <span class="banner-icon" aria-hidden="true">🏅</span>
+    <span><strong>Rewards</strong><br>Earn XP and collect six shiny badges along the way.</span>
+  </a>
+</section>
+{% endblock %}

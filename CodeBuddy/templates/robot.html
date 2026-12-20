@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Robot Navigator | CodeBuddy{% endblock %}
+
+{% block content %}
+<section class="page-title">
+  <h1>🤖 Robot Navigator</h1>
+  <p>Guide the robot to the ⭐ with the buttons. Each new mission you solve earns <strong>{{ xp }} XP</strong>. Solve all three to earn the Robot Expert badge!</p>
+</section>
+
+<section class="panel">
+  <div class="mission-tabs" role="group" aria-label="Robot missions" id="mission-tabs"></div>
+  <div id="robot-host"></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  initRobotPage({{ missions|tojson }}, {{ solved|tojson }});
+</script>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Oops! | CodeBuddy{% endblock %}
+
+{% block content %}
+<section class="auth-card center">
+  <div class="auth-mascot" aria-hidden="true">🛰️</div>
+  <h1>Oops! Error {{ code }}</h1>
+  <p>{{ message }}</p>
+  <a class="btn btn-yellow" href="{{ url_for('index') }}">Back to home</a>
+</section>
+{% endblock %}

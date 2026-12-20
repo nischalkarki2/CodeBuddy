@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Rewards | CodeBuddy{% endblock %}
+
+{% block content %}
+<section class="page-title">
+  <h1>🏅 Rewards</h1>
+  <p>You have <strong>{{ student.xp }} XP</strong> and <strong>{{ earned|length }} of {{ badges|length }}</strong> badges.</p>
+</section>
+
+<section class="badge-grid" aria-label="Badges">
+  {% for badge in badges %}
+    {% set got = badge.name in earned %}
+    <article class="badge-card {{ 'earned' if got else 'locked' }}">
+      <div class="badge-icon" aria-hidden="true">{{ badge.icon if got else '🔒' }}</div>
+      <h2>{{ badge.name }}</h2>
+      <p>{{ badge.how }}</p>
+      <span class="pill {{ 'pill-done' if got else 'pill-locked' }}">{{ '✅ EARNED ' ~ (earned[badge.name]|pretty_date) if got else '🔒 LOCKED' }}</span>
+    </article>
+  {% endfor %}
+</section>
+
+<section class="panel">
+  <h2>How to earn XP</h2>
+  <ul class="xp-list">
+    <li>⭐ Complete a level: <strong>{{ level_xp }} XP</strong></li>
+    <li>⭐ Finish the quiz for the first time: <strong>{{ quiz_xp }} XP</strong></li>
+    <li>⭐ Solve a new Code Lab challenge or Robot mission: <strong>{{ special_xp }} XP</strong></li>
+  </ul>
+  <p class="muted">Repeating something you already finished is great practice, but it does not give extra XP.</p>
+</section>
+{% endblock %}

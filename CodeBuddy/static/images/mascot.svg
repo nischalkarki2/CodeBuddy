@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 240" role="img" aria-label="CodeBuddy robot mascot">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b7bff"/><stop offset="1" stop-color="#5b2cc9"/></linearGradient>
+  </defs>
+  <line x1="110" y1="22" x2="110" y2="48" stroke="#ffd23f" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="110" cy="16" r="12" fill="#ffd23f"/>
+  <rect x="38" y="46" width="144" height="116" rx="38" fill="url(#body)" stroke="#2a0f6b" stroke-width="6"/>
+  <rect x="56" y="64" width="108" height="72" rx="24" fill="#1c0b4d"/>
+  <circle cx="88" cy="96" r="14" fill="#2ee6c5"/><circle cx="132" cy="96" r="14" fill="#2ee6c5"/>
+  <circle cx="92" cy="92" r="5" fill="#fff"/><circle cx="136" cy="92" r="5" fill="#fff"/>
+  <path d="M90 118 Q110 134 130 118" fill="none" stroke="#ffd23f" stroke-width="6" stroke-linecap="round"/>
+  <rect x="62" y="166" width="96" height="58" rx="22" fill="url(#body)" stroke="#2a0f6b" stroke-width="6"/>
+  <text x="110" y="204" text-anchor="middle" font-family="Consolas, monospace" font-size="26" font-weight="700" fill="#ffd23f">&lt;/&gt;</text>
+  <rect x="14" y="90" width="22" height="40" rx="11" fill="#ff5fa2" stroke="#2a0f6b" stroke-width="5"/>
+  <rect x="184" y="90" width="22" height="40" rx="11" fill="#ff5fa2" stroke="#2a0f6b" stroke-width="5"/>
+</svg>
