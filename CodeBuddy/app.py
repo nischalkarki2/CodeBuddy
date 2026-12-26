@@ -36,19 +36,27 @@ app.config.update(
 
 
 def load_secret_key():
-    """Use SECRET_KEY from the environment, or create one once and keep it in
-    instance/secret.key so logins keep working after Flask restarts."""
+    """Load a stable secret key from the environment."""
     from_env = os.environ.get("SECRET_KEY")
     if from_env:
         return from_env
-    key_path = os.path.join(os.path.dirname(app.config["DATABASE"]), "secret.key")
+
+    if app.config["DATABASE"].startswith(("postgres://", "postgresql://")):
+        raise RuntimeError(
+            "SECRET_KEY must be configured in the environment when using PostgreSQL."
+        )
+
+    key_path = os.path.join(
+        os.path.dirname(app.config["DATABASE"]), "secret.key"
+    )
     os.makedirs(os.path.dirname(key_path), exist_ok=True)
+
     if not os.path.exists(key_path):
         with open(key_path, "w") as key_file:
             key_file.write(secrets.token_hex(32))
+
     with open(key_path) as key_file:
         return key_file.read().strip()
-
 
 app.secret_key = load_secret_key()
 app.teardown_appcontext(dbm.close_db)
@@ -328,8 +336,12 @@ def signup():
             try:
                 new_id = dbm.create_student(form["name"], form["username"], age,
                                             generate_password_hash(password))
-            except sqlite3.IntegrityError:
-                errors.append("That username is already taken. Please pick another one.")
+            except Exception as exc:
+                if dbm.is_integrity_error(exc):
+                    dbm.get_db().rollback()
+                    errors.append("That username is already taken. Please pick another one.")
+                else:
+                    raise
             else:
                 session.clear()
                 session["student_id"] = new_id
