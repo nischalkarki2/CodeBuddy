@@ -332,3 +332,32 @@ form .btn { margin-top: 1.2rem; }
   .certificate-wrap { max-width: none; width: 297mm; }
   .certificate { width: 297mm; height: 209mm; aspect-ratio: auto; border-radius: 0; box-shadow: none; page-break-inside: avoid; break-inside: avoid; overflow: hidden; }
 }
+
+
+/* New Year 2027 celebration */
+.newyear-banner {
+  text-align: center;
+  margin: 1rem 0 1.5rem;
+  padding: 1.5rem 1rem;
+  border: 2px solid #ffd700;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #5b2cc9, #a52a75, #d97706);
+  color: #fff;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .2);
+}
+
+.newyear-banner h2 {
+  color: #ffe680;
+  font-size: clamp(1.5rem, 5vw, 2.3rem);
+  margin: .4rem 0;
+}
+
+.newyear-banner p {
+  font-weight: 700;
+  margin: .4rem 0;
+}
+
+.newyear-stars {
+  font-size: 1.4rem;
+  letter-spacing: .4rem;
+}
