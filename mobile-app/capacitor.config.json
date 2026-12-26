@@ -1,0 +1,9 @@
+{
+  "appId": "com.codebuddy.kids",
+  "appName": "CodeBuddy",
+  "webDir": "www",
+  "server": {
+    "url": "https://codebuddy-uj7f.onrender.com",
+    "cleartext": false
+  }
+}
