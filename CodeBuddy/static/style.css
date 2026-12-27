@@ -361,3 +361,203 @@ form .btn { margin-top: 1.2rem; }
   font-size: 1.4rem;
   letter-spacing: .4rem;
 }
+
+/* CodeBuddy Virtual Pet */
+.pet-panel {
+  max-width: 650px;
+  margin: 1.5rem auto;
+  text-align: center;
+  padding: 2rem 1.2rem;
+  border-radius: 24px;
+}
+
+.pet-display {
+  padding: 1rem;
+}
+
+.pet-avatar {
+  font-size: 6rem;
+  display: inline-block;
+  padding: 1rem 2rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #dbeafe, #ede9fe);
+  animation: pet-bounce 2s ease-in-out infinite;
+}
+
+.pet-display h2 {
+  margin: 1rem 0 .3rem;
+  font-size: 1.8rem;
+}
+
+.pet-energy {
+  max-width: 400px;
+  margin: 1.5rem auto;
+}
+
+.pet-energy-track {
+  height: 18px;
+  background: #e5e7eb;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.pet-energy-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #22c55e, #84cc16);
+  border-radius: 20px;
+  transition: width .4s ease;
+}
+
+.pet-name-form {
+  max-width: 350px;
+  margin: 1.5rem auto 0;
+  display: grid;
+  gap: .8rem;
+  text-align: left;
+}
+
+.pet-name-form input {
+  width: 100%;
+}
+
+.pet-name-form button {
+  cursor: pointer;
+}
+
+@keyframes pet-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-avatar { animation: none; }
+}
+
+/* CodeBuddy 3D Robotic Kitten */
+.pet-avatar {
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+  padding: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: radial-gradient(circle, #eef6ff 0%, #e9e5ff 70%, transparent 100%);
+  border-radius: 30px;
+}
+
+.pet-avatar img {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 18px rgba(35, 75, 150, 0.2));
+  animation: kitten-float 3s ease-in-out infinite;
+}
+
+@keyframes kitten-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-avatar img { animation: none; }
+}
+
+/* CodeBuddy virtual pet interactions */
+
+.pet-speech {
+  display: inline-block;
+  max-width: 90%;
+  margin: 14px auto;
+  padding: 14px 20px;
+  background: #eef6ff;
+  color: #244b83;
+  border-radius: 20px;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(50, 90, 150, 0.1);
+}
+
+.pet-mood {
+  font-weight: 700;
+  margin: 8px;
+}
+
+.pet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 24px auto;
+}
+
+.pet-actions button {
+  min-width: 110px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.pet-actions button:hover {
+  transform: translateY(-3px);
+}
+
+.pet-avatar {
+  perspective: 800px;
+  transform-style: preserve-3d;
+}
+
+.pet-avatar img {
+  transform-origin: center bottom;
+  will-change: transform;
+}
+
+.pet-avatar.pet-bounce img {
+  animation: pet-bounce 0.55s ease-in-out 2;
+}
+
+.pet-avatar.pet-wiggle img {
+  animation: pet-wiggle 0.35s ease-in-out 4;
+}
+
+.pet-avatar.pet-jump img {
+  animation: pet-jump 0.6s ease-in-out 2;
+}
+
+.pet-avatar.pet-rest img {
+  animation: pet-rest 1.8s ease-in-out;
+}
+
+@keyframes pet-wiggle {
+  0%, 100% { transform: rotateY(0) rotateZ(0); }
+  25% { transform: rotateY(12deg) rotateZ(-5deg); }
+  75% { transform: rotateY(-12deg) rotateZ(5deg); }
+}
+
+@keyframes pet-jump {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-35px) scale(1.04); }
+}
+
+@keyframes pet-rest {
+  0%, 100% { transform: rotateX(0) scale(1); }
+  50% { transform: rotateX(12deg) scale(0.94); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-avatar img,
+  .pet-avatar.pet-bounce img,
+  .pet-avatar.pet-wiggle img,
+  .pet-avatar.pet-jump img,
+  .pet-avatar.pet-rest img {
+    animation: none;
+  }
+}
+
+/* CodeBuddy 3D virtual pet */
+#pet-canvas {
+  display: block;
+  width: 100%;
+  height: 380px;
+  touch-action: none;
+  outline: none;
+}

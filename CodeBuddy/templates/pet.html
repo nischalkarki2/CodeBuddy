@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}My Virtual Pet | CodeBuddy{% endblock %}
+
+{% block content %}
+<section class="page-title">
+  <h1>🐾 My Virtual Pet</h1>
+  <p>Your coding companion is ready for some fun!</p>
+</section>
+
+<section class="panel pet-panel" id="virtual-pet">
+
+  <div class="pet-display">
+    <div class="pet-avatar" id="pet-avatar" data-mood="happy">
+      <canvas id="pet-canvas"
+        aria-label="Interactive 3D CodeBuddy robotic kitten"></canvas>
+    </div>
+
+    <h2>{{ pet["pet_name"] }}</h2>
+
+    <div class="pet-speech" id="pet-speech" aria-live="polite">
+      Meow! Ready to play with you? 💙
+    </div>
+
+    <p class="pet-mood" id="pet-mood">😊 Happy</p>
+  </div>
+
+  <div class="pet-energy">
+    <h3>⚡ Energy</h3>
+    <div class="pet-energy-track"
+         role="progressbar"
+         aria-valuemin="0"
+         aria-valuemax="100"
+         aria-valuenow="{{ pet['energy'] }}"
+         id="pet-energy-bar">
+      <div class="pet-energy-fill"
+           id="pet-energy-fill"
+           style="width: {{ pet['energy'] }}%">
+      </div>
+    </div>
+    <p><span id="pet-energy-value">{{ pet["energy"] }}</span> / 100</p>
+  </div>
+
+  <div class="pet-actions">
+    <button type="button" class="btn btn-purple" data-pet-action="pet">🤍 Pet</button>
+    <button type="button" class="btn btn-yellow" data-pet-action="feed">🍎 Feed</button>
+    <button type="button" class="btn btn-purple" data-pet-action="play">🎾 Play</button>
+    <button type="button" class="btn btn-light" data-pet-action="rest">😴 Rest</button>
+  </div>
+
+  <form method="post" class="pet-name-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="pet_name">Give your pet a name</label>
+    <input
+      type="text"
+      id="pet_name"
+      name="pet_name"
+      value="{{ pet['pet_name'] }}"
+      minlength="2"
+      maxlength="20"
+      pattern="[A-Za-z0-9 ]+"
+      required>
+    <button type="submit">Save Pet Name 💾</button>
+  </form>
+
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  function showError(message) {
+    let box = document.getElementById("pet-debug-error");
+    if (!box) {
+      box = document.createElement("pre");
+      box.id = "pet-debug-error";
+      box.style.cssText = "background:#fff0f0;color:#a00000;padding:14px;margin:12px;border:2px solid #d44;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;z-index:9999;position:relative;";
+      document.querySelector(".pet-display").appendChild(box);
+    }
+    box.textContent += message + "\n";
+  }
+  window.addEventListener("error", function (e) {
+    showError("JavaScript error: " + (e.message || "Unknown error") +
+      "\nFile: " + (e.filename || "unknown") +
+      "\nLine: " + (e.lineno || "?"));
+  });
+  window.addEventListener("unhandledrejection", function (e) {
+    showError("Promise error: " + e.reason);
+  });
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="{{ url_for('static', filename='pet-3d.js') }}"></script>
+{% endblock %}

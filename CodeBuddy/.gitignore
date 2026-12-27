@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.env
+.env.*
+
+# Database
+instance/*.db
+instance/*.sqlite
+instance/*.sqlite3
+
+# Logs
+*.log
+
+# Backups
+*.backup
+*.before-*
+*.simple-backup
+
+# OS files
+.DS_Store

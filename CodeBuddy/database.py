@@ -119,6 +119,14 @@ def init_db(app):
         earned_at TEXT NOT NULL,
         UNIQUE (student_id, badge_name)
     );
+    CREATE TABLE IF NOT EXISTS pet_state (
+        student_id INTEGER PRIMARY KEY REFERENCES students(id) ON DELETE CASCADE,
+        pet_name TEXT NOT NULL DEFAULT 'Buddy',
+        energy INTEGER NOT NULL DEFAULT 50 CHECK (energy BETWEEN 0 AND 100),
+        color TEXT NOT NULL DEFAULT 'blue',
+        accessory TEXT NOT NULL DEFAULT 'none',
+        updated_at TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS quiz_results (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
@@ -324,6 +332,53 @@ def save_quiz_result(student_id, score, total):
     db.commit()
 
 
+
+
+
+# Virtual Pet
+
+def get_pet_state(student_id):
+    db = get_db()
+    db.execute(
+        """INSERT INTO pet_state (student_id, updated_at)
+        VALUES (?, ?)
+        ON CONFLICT (student_id) DO NOTHING""",
+        (student_id, utc_now()),
+    )
+    db.commit()
+    return db.execute(
+        "SELECT * FROM pet_state WHERE student_id = ?",
+        (student_id,),
+    ).fetchone()
+
+
+def update_pet_name(student_id, pet_name):
+    db = get_db()
+    db.execute(
+        """UPDATE pet_state
+        SET pet_name = ?, updated_at = ?
+        WHERE student_id = ?""",
+        (pet_name, utc_now(), student_id),
+    )
+    db.commit()
+
+
+
+def add_pet_energy(student_id, amount=5):
+    """Increase pet energy without allowing it to exceed 100."""
+    get_pet_state(student_id)
+    db = get_db()
+    db.execute(
+        """UPDATE pet_state
+        SET energy = CASE
+            WHEN energy + ? > 100 THEN 100
+            ELSE energy + ?
+        END,
+        updated_at = ?
+        WHERE student_id = ?""",
+        (amount, amount, utc_now(), student_id),
+    )
+    db.commit()
 
 
 def is_integrity_error(error):

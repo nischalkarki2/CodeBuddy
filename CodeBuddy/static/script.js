@@ -449,3 +449,81 @@ function initLevelPage(level) {
     });
   }
 }
+
+// ---------- CodeBuddy virtual pet ----------
+(function initVirtualPet() {
+  const pet = document.getElementById("virtual-pet");
+  if (!pet) return;
+
+  const avatar = document.getElementById("pet-avatar");
+  const speech = document.getElementById("pet-speech");
+  const mood = document.getElementById("pet-mood");
+
+  const reactions = {
+    pet: {
+      mood: "happy",
+      label: "🥰 Happy",
+      message: "Purr... I love your attention! 💙",
+      animation: "pet-bounce"
+    },
+    feed: {
+      mood: "excited",
+      label: "😋 Excited",
+      message: "Yummy! Thank you for the treat! 🍎",
+      animation: "pet-wiggle"
+    },
+    play: {
+      mood: "playful",
+      label: "🤩 Playful",
+      message: "Yay! Let's play together! 🎾",
+      animation: "pet-jump"
+    },
+    rest: {
+      mood: "sleepy",
+      label: "😴 Sleepy",
+      message: "Zzz... Time for a little rest. 🌙",
+      animation: "pet-rest"
+    }
+  };
+
+  let animationTimer;
+
+  pet.querySelectorAll("[data-pet-action]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const action = button.dataset.petAction;
+      const reaction = reactions[action];
+      if (!reaction) return;
+
+      clearTimeout(animationTimer);
+
+      avatar.dataset.mood = reaction.mood;
+      mood.textContent = reaction.label;
+      speech.textContent = reaction.message;
+
+      const threeD = window.CodeBuddyPet3D;
+
+      if (threeD) {
+        if (action === "pet") {
+          threeD.setMode("Sit");
+          threeD.pet();
+        }
+
+        if (action === "feed") {
+          threeD.feed();
+        }
+
+        if (action === "play") {
+          threeD.setMode("Walk");
+          animationTimer = setTimeout(() => {
+            threeD.jump();
+            setTimeout(() => threeD.setMode("Sit"), 900);
+          }, 1000);
+        }
+
+        if (action === "rest") {
+          threeD.setMode("Sleep");
+        }
+      }
+    });
+  });
+})();

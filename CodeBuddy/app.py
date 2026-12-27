@@ -469,8 +469,11 @@ def api_lab_check():
     first_time = dbm.record_challenge(student_id, "lab", challenge["id"])
     if first_time:
         dbm.add_xp(student_id, SPECIAL_XP)
+        dbm.add_pet_energy(student_id, 5)
+    pet_energy = dbm.get_pet_state(student_id)["energy"]
     return jsonify(correct=True, message=question["explanation"],
-                   **award_summary(student_id, xp_gained=SPECIAL_XP if first_time else 0))
+                   **award_summary(student_id, xp_gained=SPECIAL_XP if first_time else 0,
+                                   pet_energy=pet_energy))
 
 
 # ----------------------------------------------------------------------------
@@ -512,9 +515,12 @@ def api_quiz_submit():
     dbm.save_quiz_result(student_id, score, total)
     if first_time:
         dbm.add_xp(student_id, QUIZ_XP)
+        dbm.add_pet_energy(student_id, 5)
     best, _ = dbm.best_quiz_score(student_id)
+    pet_energy = dbm.get_pet_state(student_id)["energy"]
     return jsonify(score=score, total=total, best=best,
-                   **award_summary(student_id, xp_gained=QUIZ_XP if first_time else 0))
+                   **award_summary(student_id, xp_gained=QUIZ_XP if first_time else 0,
+                                   pet_energy=pet_energy))
 
 
 # ----------------------------------------------------------------------------
@@ -546,15 +552,18 @@ def api_robot_check():
     xp_gained = 0
     if first_time:
         dbm.add_xp(student_id, SPECIAL_XP)
+        dbm.add_pet_energy(student_id, 5)
         xp_gained = SPECIAL_XP
     level_completed = False
     xp_level = 0
     if mission["id"] == content.LEVEL_ROBOT_MISSION:
         level_completed = try_complete_level(student_id, 6)
         xp_level = LEVEL_XP if level_completed else 0
+    pet_energy = dbm.get_pet_state(student_id)["energy"]
     return jsonify(correct=True, message=message,
                    **award_summary(student_id, xp_gained=xp_gained + xp_level,
-                                   level_completed=level_completed))
+                                   level_completed=level_completed,
+                                   pet_energy=pet_energy))
 
 
 # ----------------------------------------------------------------------------
@@ -566,6 +575,27 @@ def rewards():
     earned = dbm.get_rewards(g.student["id"])
     return render_template("rewards.html", badges=content.BADGES, earned=earned,
                            level_xp=LEVEL_XP, quiz_xp=QUIZ_XP, special_xp=SPECIAL_XP)
+
+
+@app.route("/pet", methods=["GET", "POST"])
+@login_required
+def pet():
+    student_id = g.student["id"]
+
+    if request.method == "POST":
+        pet_name = request.form.get("pet_name", "").strip()
+
+        if not 2 <= len(pet_name) <= 20:
+            flash("Pet name must be between 2 and 20 characters.", "error")
+        elif not re.fullmatch(r"[A-Za-z0-9 ]+", pet_name):
+            flash("Use only letters and numbers for the pet name.", "error")
+        else:
+            dbm.update_pet_name(student_id, pet_name)
+            flash("Your pet's name has been updated!", "success")
+            return redirect(url_for("pet"))
+
+    pet_state = dbm.get_pet_state(student_id)
+    return render_template("pet.html", pet=pet_state)
 
 
 @app.route("/profile", methods=["GET", "POST"])

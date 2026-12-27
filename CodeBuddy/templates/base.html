@@ -31,6 +31,7 @@
         <li><a href="{{ url_for('robot') }}" class="{{ 'active' if page == 'robot' }}">🤖 Robot</a></li>
         <li><a href="{{ url_for('rewards') }}" class="{{ 'active' if page == 'rewards' }}">🏅 Rewards</a></li>
         {% if student %}
+          <li><a href="{{ url_for('pet') }}" class="{{ 'active' if page == 'pet' }}">🐾 My Pet</a></li>
           <li><a href="{{ url_for('profile') }}" class="{{ 'active' if page == 'profile' }}">👤 Profile</a></li>
           <li>
             <form method="post" action="{{ url_for('logout') }}" class="inline-form">
