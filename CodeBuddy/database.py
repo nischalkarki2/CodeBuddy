@@ -75,6 +75,46 @@ def close_db(error=None):
 
 def init_db(app):
     if app.config["DATABASE"].startswith(("postgres://", "postgresql://")):
+        import psycopg
+
+        conn = psycopg.connect(
+            app.config["DATABASE"],
+            connect_timeout=10,
+            sslmode="require",
+        )
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "ALTER TABLE students ADD COLUMN IF NOT EXISTS guardian_email TEXT"
+                )
+                cur.execute(
+                    "ALTER TABLE students ADD COLUMN IF NOT EXISTS "
+                    "email_verified INTEGER NOT NULL DEFAULT 0"
+                )
+                cur.execute(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS idx_students_guardian_email "
+                    "ON students (LOWER(guardian_email)) "
+                    "WHERE guardian_email IS NOT NULL"
+                )
+                cur.execute("""
+                    CREATE TABLE IF NOT EXISTS email_otps (
+                        id BIGSERIAL PRIMARY KEY,
+                        student_id BIGINT NOT NULL
+                            REFERENCES students(id) ON DELETE CASCADE,
+                        purpose TEXT NOT NULL
+                            CHECK (purpose IN ('signup', 'reset', 'change_email')),
+                        otp_hash TEXT NOT NULL,
+                        expires_at TEXT NOT NULL,
+                        attempts INTEGER NOT NULL DEFAULT 0,
+                        created_at TEXT NOT NULL
+                    )
+                """)
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
         return
 
     path = app.config["DATABASE"]
