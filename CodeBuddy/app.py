@@ -108,6 +108,8 @@ def send_otp_email(recipient, otp, purpose):
         headers={
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
+            "Accept": "application/json",
+            "User-Agent": "CodeBuddy/1.0",
         },
         method="POST",
     )
