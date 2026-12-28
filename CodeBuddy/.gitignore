@@ -23,3 +23,6 @@ instance/*.sqlite3
 
 # Authentication backups
 *.auth-backup
+
+# Local environment secrets
+.enves

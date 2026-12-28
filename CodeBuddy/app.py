@@ -69,43 +69,62 @@ dbm.init_db(app)
 # Email delivery
 # ----------------------------------------------------------------------------
 def send_otp_email(recipient, otp, purpose):
-    """Send a one-time verification code through configured SMTP."""
-    import smtplib
-    from email.message import EmailMessage
+    """Send a one-time verification code through the Resend HTTPS API."""
+    import json
+    import urllib.error
+    import urllib.request
 
-    smtp_user = os.environ.get("SMTP_USER")
-    smtp_password = os.environ.get("SMTP_APP_PASSWORD")
-    smtp_from = os.environ.get("SMTP_FROM") or smtp_user
-    smtp_host = os.environ.get("SMTP_HOST", "smtp.gmail.com")
-    smtp_port = int(os.environ.get("SMTP_PORT", "587"))
+    api_key = os.environ.get("RESEND_API_KEY")
+    sender = os.environ.get("RESEND_FROM", "onboarding@resend.dev")
 
-    if not all((smtp_user, smtp_password, smtp_from)):
-        raise RuntimeError("Email service is not configured.")
+    if not api_key:
+        raise RuntimeError("Resend email service is not configured.")
 
     descriptions = {
         "signup": "verify the parent or guardian email for CodeBuddy",
         "reset": "reset the CodeBuddy account password",
         "change_email": "verify the new parent or guardian email",
     }
-    description = descriptions.get(purpose, "verify your CodeBuddy account")
-
-    message = EmailMessage()
-    message["Subject"] = "Your CodeBuddy verification code"
-    message["From"] = smtp_from
-    message["To"] = recipient
-    message.set_content(
-        f"Your CodeBuddy code is: {otp}\n\n"
-        f"Use this code to {description}. "
-        "It expires in 10 minutes. Do not share this code with anyone.\n\n"
-        "If you did not request this, you can ignore this email."
+    description = descriptions.get(
+        purpose, "verify your CodeBuddy account"
     )
 
-    with smtplib.SMTP(smtp_host, smtp_port, timeout=15) as server:
-        server.starttls()
-        server.login(smtp_user, smtp_password)
-        server.send_message(message)
+    payload = {
+        "from": sender,
+        "to": [recipient],
+        "subject": "Your CodeBuddy verification code",
+        "text": (
+            f"Your CodeBuddy code is: {otp}\\n\\n"
+            f"Use this code to {description}. "
+            "It expires in 10 minutes. Do not share this code with anyone.\\n\\n"
+            "If you did not request this, you can ignore this email."
+        ),
+    }
 
+    data = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(
+        "https://api.resend.com/emails",
+        data=data,
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
 
+    try:
+        with urllib.request.urlopen(req, timeout=20) as response:
+            if response.status not in (200, 201):
+                raise RuntimeError("Email delivery request failed.")
+    except urllib.error.HTTPError as exc:
+        error_body = exc.read().decode("utf-8", errors="replace")
+        raise RuntimeError(
+            f"Resend email error ({exc.code}): {error_body}"
+        ) from exc
+    except urllib.error.URLError as exc:
+        raise RuntimeError(
+            f"Could not connect to Resend: {exc.reason}"
+        ) from exc
 
 
 # ----------------------------------------------------------------------------
