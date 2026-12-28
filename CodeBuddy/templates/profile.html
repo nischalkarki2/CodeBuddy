@@ -7,6 +7,22 @@
   <p>Username: <strong>{{ student.username }}</strong> &nbsp;·&nbsp; Age: <strong>{{ student.age }}</strong></p>
 </section>
 
+<section class="panel">
+  <h2>Account Information</h2>
+  <p>
+    <strong>Parent/guardian email:</strong>
+    {{ student.guardian_email or "Not provided" }}
+  </p>
+  <p>
+    <strong>Email status:</strong>
+    {% if student.email_verified %}
+      <span class="badge-chip earned">✅ Verified</span>
+    {% else %}
+      <span class="badge-chip locked">⏳ Not verified</span>
+    {% endif %}
+  </p>
+</section>
+
 <section class="stats" aria-label="My numbers">
   <div class="stat"><span class="stat-icon" aria-hidden="true">⭐</span><strong>{{ student.xp }}</strong><span>Total XP</span></div>
   <div class="stat"><span class="stat-icon" aria-hidden="true">✅</span><strong>{{ completed }} / {{ LEVEL_COUNT }}</strong><span>Levels completed</span></div>

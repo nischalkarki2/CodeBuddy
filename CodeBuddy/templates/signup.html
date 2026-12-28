@@ -20,6 +20,12 @@
     <label for="age">Age</label>
     <input id="age" name="age" type="number" min="{{ min_age }}" max="{{ max_age }}" inputmode="numeric" required value="{{ form.age }}">
 
+    <label for="guardian_email">Parent/guardian email</label>
+    <input id="guardian_email" name="guardian_email" type="email"
+           maxlength="254" autocomplete="email" required
+           value="{{ form.guardian_email|default('') }}">
+    <small>We'll send the verification code to this email address.</small>
+
     <label for="password">Password</label>
     <input id="password" name="password" type="password" minlength="{{ min_password }}" maxlength="100" autocomplete="new-password" required aria-describedby="password-help">
     <small id="password-help">At least {{ min_password }} characters.</small>

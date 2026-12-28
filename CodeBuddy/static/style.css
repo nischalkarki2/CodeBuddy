@@ -561,3 +561,167 @@ form .btn { margin-top: 1.2rem; }
   touch-action: none;
   outline: none;
 }
+
+/* ---------- CodeBuddy mobile experience ---------- */
+@media (max-width: 600px) {
+  body {
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .container {
+    padding: 1rem 0.85rem 2rem;
+  }
+
+  h1 {
+    font-size: clamp(1.65rem, 7vw, 2.2rem);
+  }
+
+  h2 {
+    font-size: 1.3rem;
+  }
+
+  h3 {
+    font-size: 1.08rem;
+  }
+
+  .navbar {
+    padding: 0.55rem 0.85rem;
+    gap: 0.5rem;
+  }
+
+  .logo {
+    font-size: 1.35rem;
+  }
+
+  .nav-toggle {
+    font-size: 1.25rem;
+    padding: 0.3rem 0.65rem;
+  }
+
+  .nav-links {
+    gap: 0.2rem;
+  }
+
+  .nav-links a,
+  .nav-btn {
+    padding: 0.55rem 0.8rem;
+    font-size: 0.95rem;
+  }
+
+  .hero {
+    padding: 1.2rem 1rem;
+    border-radius: 20px;
+    gap: 0.8rem;
+  }
+
+  .hero-sub {
+    font-size: 1rem;
+  }
+
+  .hero-mascot {
+    max-width: 110px;
+  }
+
+  .panel,
+  .q-card {
+    padding: 1rem;
+    border-radius: 17px;
+    margin: 0.85rem 0;
+  }
+
+  .level-card {
+    padding: 0.9rem;
+    border-radius: 17px;
+  }
+
+  .level-emoji {
+    font-size: 2.6rem;
+  }
+
+  .btn {
+    font-size: 1rem;
+    padding: 0.6rem 1rem;
+  }
+
+  .btn-big {
+    font-size: 1.05rem;
+    padding: 0.7rem 1.2rem;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .stat {
+    padding: 0.8rem 0.5rem;
+  }
+
+  .stat strong {
+    font-size: 1.7rem;
+  }
+
+  .q-prompt {
+    font-size: 1rem;
+  }
+
+  .opt {
+    padding: 0.65rem 0.75rem;
+    border-width: 2px;
+  }
+
+  .code-block,
+  .output-block {
+    padding: 0.8rem;
+    font-size: 0.88rem;
+  }
+
+  .site-footer {
+    font-size: 0.82rem;
+    padding: 1rem;
+  }
+}
+
+
+/* ---------- Mobile game touch improvements ---------- */
+@media (max-width: 600px) {
+  .opt {
+    min-height: 52px;
+    padding: 0.8rem 0.9rem;
+    border-width: 2px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .opt input {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+
+  .q-actions {
+    gap: 0.6rem;
+  }
+
+  .q-actions .btn {
+    min-height: 44px;
+  }
+
+  .arr-pool {
+    gap: 0.65rem;
+  }
+}
+
+.opt:focus-within {
+  outline: 3px solid var(--purple-500);
+  outline-offset: 3px;
+}
+
+@media (hover: none) {
+  .level-card:hover {
+    transform: none;
+  }
+
+  .opt:hover {
+    border-color: var(--purple-200);
+  }
+}

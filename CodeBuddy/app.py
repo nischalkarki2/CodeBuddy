@@ -7,7 +7,7 @@ import os
 import re
 import secrets
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from functools import wraps
 
 from flask import (Flask, abort, flash, g, jsonify, redirect, render_template,
@@ -16,6 +16,9 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 import content
 import database as dbm
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # ----------------------------------------------------------------------------
 # Settings
@@ -61,6 +64,48 @@ def load_secret_key():
 app.secret_key = load_secret_key()
 app.teardown_appcontext(dbm.close_db)
 dbm.init_db(app)
+
+# ----------------------------------------------------------------------------
+# Email delivery
+# ----------------------------------------------------------------------------
+def send_otp_email(recipient, otp, purpose):
+    """Send a one-time verification code through configured SMTP."""
+    import smtplib
+    from email.message import EmailMessage
+
+    smtp_user = os.environ.get("SMTP_USER")
+    smtp_password = os.environ.get("SMTP_APP_PASSWORD")
+    smtp_from = os.environ.get("SMTP_FROM") or smtp_user
+    smtp_host = os.environ.get("SMTP_HOST", "smtp.gmail.com")
+    smtp_port = int(os.environ.get("SMTP_PORT", "587"))
+
+    if not all((smtp_user, smtp_password, smtp_from)):
+        raise RuntimeError("Email service is not configured.")
+
+    descriptions = {
+        "signup": "verify the parent or guardian email for CodeBuddy",
+        "reset": "reset the CodeBuddy account password",
+        "change_email": "verify the new parent or guardian email",
+    }
+    description = descriptions.get(purpose, "verify your CodeBuddy account")
+
+    message = EmailMessage()
+    message["Subject"] = "Your CodeBuddy verification code"
+    message["From"] = smtp_from
+    message["To"] = recipient
+    message.set_content(
+        f"Your CodeBuddy code is: {otp}\n\n"
+        f"Use this code to {description}. "
+        "It expires in 10 minutes. Do not share this code with anyone.\n\n"
+        "If you did not request this, you can ignore this email."
+    )
+
+    with smtplib.SMTP(smtp_host, smtp_port, timeout=15) as server:
+        server.starttls()
+        server.login(smtp_user, smtp_password)
+        server.send_message(message)
+
+
 
 
 # ----------------------------------------------------------------------------
@@ -313,44 +358,120 @@ def index():
 def signup():
     if g.student:
         return redirect(url_for("index"))
-    form = {"name": "", "username": "", "age": ""}
+
+    form = {"name": "", "username": "", "age": "", "guardian_email": ""}
+
     if request.method == "POST":
-        form = {"name": request.form.get("name", "").strip(),
-                "username": request.form.get("username", "").strip(),
-                "age": request.form.get("age", "").strip()}
+        form = {
+            "name": request.form.get("name", "").strip(),
+            "username": request.form.get("username", "").strip(),
+            "age": request.form.get("age", "").strip(),
+            "guardian_email": request.form.get("guardian_email", "").strip().lower(),
+        }
         password = request.form.get("password", "")
         errors = []
+
         name_error = validate_name(form["name"])
         if name_error:
             errors.append(name_error)
+
         if not re.fullmatch(r"[A-Za-z0-9_]{3,20}", form["username"]):
             errors.append("Username must be 3 to 20 letters, numbers or underscores.")
+
         age, age_error = validate_age(form["age"])
         if age_error:
             errors.append(age_error)
+
         if len(password) < MIN_PASSWORD_LENGTH or len(password) > 100:
             errors.append(f"Password must be at least {MIN_PASSWORD_LENGTH} characters long.")
+
+        if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", form["guardian_email"]):
+            errors.append("Please enter a valid parent or guardian email address.")
+
         if not request.form.get("consent"):
             errors.append("Please tick the box to say a parent, guardian or teacher knows you are signing up.")
+
         if not errors:
+            otp = str(secrets.randbelow(900000) + 100000)
+            expires_at = (datetime.now(timezone.utc) + timedelta(minutes=10)).strftime("%Y-%m-%d %H:%M:%S")
+
             try:
-                new_id = dbm.create_student(form["name"], form["username"], age,
-                                            generate_password_hash(password))
+                new_id = dbm.create_student(
+                    form["name"], form["username"], age,
+                    generate_password_hash(password), form["guardian_email"]
+                )
+                dbm.create_email_otp(
+                    new_id, "signup", generate_password_hash(otp), expires_at
+                )
+                session["pending_verification_id"] = new_id
+                send_otp_email(form["guardian_email"], otp, "signup")
             except Exception as exc:
                 if dbm.is_integrity_error(exc):
                     dbm.get_db().rollback()
-                    errors.append("That username is already taken. Please pick another one.")
+                    errors.append("That username or guardian email is already registered.")
                 else:
-                    raise
-            else:
-                session.clear()
-                session["student_id"] = new_id
-                flash(f"Welcome to CodeBuddy, {form['name']}! Your adventure starts now. 🚀", "success")
-                return redirect(url_for("index"))
+                    app.logger.exception("Signup email delivery failed.")
+                    flash("Your account was created but email delivery failed. Please contact the site administrator.", "error")
+                    return redirect(url_for("signup"))
+
+            if not errors:
+                flash("A verification code has been sent to the parent or guardian email.", "success")
+                return redirect(url_for("verify_email"))
+
         for error in errors:
             flash(error, "error")
-    return render_template("signup.html", form=form, min_age=MIN_AGE, max_age=MAX_AGE,
-                           min_password=MIN_PASSWORD_LENGTH)
+
+    return render_template(
+        "signup.html", form=form, min_age=MIN_AGE,
+        max_age=MAX_AGE, min_password=MIN_PASSWORD_LENGTH
+    )
+
+
+@app.route("/verify-email", methods=["GET", "POST"])
+def verify_email():
+    student_id = session.get("pending_verification_id")
+    if not student_id:
+        flash("Please create an account first.", "info")
+        return redirect(url_for("signup"))
+
+    student = dbm.get_student(student_id)
+    if student is None:
+        session.pop("pending_verification_id", None)
+        return redirect(url_for("signup"))
+
+    if student["email_verified"]:
+        session.pop("pending_verification_id", None)
+        return redirect(url_for("login"))
+
+    if request.method == "POST":
+        otp = request.form.get("otp", "").strip()
+        record = dbm.get_email_otp(student_id, "signup")
+
+        if not record:
+            flash("No active verification code was found. Please contact the site administrator.", "error")
+        elif record["attempts"] >= 5:
+            dbm.delete_email_otp(student_id, "signup")
+            flash("Too many incorrect attempts. Please request a new code.", "error")
+        else:
+            dbm.increment_email_otp_attempts(record["id"])
+            expiry = datetime.strptime(
+                record["expires_at"], "%Y-%m-%d %H:%M:%S"
+            ).replace(tzinfo=timezone.utc)
+
+            if datetime.now(timezone.utc) > expiry:
+                dbm.delete_email_otp(student_id, "signup")
+                flash("Your code has expired. Please request a new one.", "error")
+            elif check_password_hash(record["otp_hash"], otp):
+                dbm.verify_guardian_email(student_id)
+                dbm.delete_email_otp(student_id, "signup")
+                session.clear()
+                session["student_id"] = student_id
+                flash("Parent/guardian email verified. Welcome to CodeBuddy!", "success")
+                return redirect(url_for("index"))
+            else:
+                flash("Incorrect verification code. Please try again.", "error")
+
+    return render_template("verify_email.html", email=student["guardian_email"])
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -363,6 +484,11 @@ def login():
         password = request.form.get("password", "")
         found = dbm.get_student_by_username(username) if username else None
         if found and check_password_hash(found["password_hash"], password):
+            if found["guardian_email"] and not found["email_verified"]:
+                session["pending_verification_id"] = found["id"]
+                flash("Please verify the parent/guardian email before logging in.", "warning")
+                return redirect(url_for("verify_email"))
+
             target = safe_next(request.args.get("next"))
             session.clear()
             session["student_id"] = found["id"]
@@ -370,6 +496,90 @@ def login():
             return redirect(target or url_for("index"))
         flash("Wrong username or password. Please try again.", "error")
     return render_template("login.html", username=username)
+
+
+@app.route("/forgot-password", methods=["GET", "POST"])
+def forgot_password():
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        found = dbm.get_student_by_username(username) if username else None
+
+        if found and found["guardian_email"] and found["email_verified"]:
+            otp = f"{secrets.randbelow(1000000):06d}"
+            expires_at = (
+                datetime.now(timezone.utc) + timedelta(minutes=10)
+            ).strftime("%Y-%m-%d %H:%M:%S")
+
+            try:
+                dbm.create_email_otp(
+                    found["id"], "reset", generate_password_hash(otp), expires_at
+                )
+                send_otp_email(found["guardian_email"], otp, "reset")
+                session["pending_reset_student_id"] = found["id"]
+            except Exception:
+                app.logger.exception("Password reset email delivery failed.")
+                dbm.delete_email_otp(found["id"], "reset")
+
+        flash(
+            "If the account has a verified guardian email, a reset code has been sent.",
+            "info",
+        )
+        if session.get("pending_reset_student_id"):
+            return redirect(url_for("reset_password"))
+
+    return render_template("forgot_password.html")
+
+
+@app.route("/reset-password", methods=["GET", "POST"])
+def reset_password():
+    student_id = session.get("pending_reset_student_id")
+    if not student_id:
+        flash("Please request a password reset first.", "info")
+        return redirect(url_for("forgot_password"))
+
+    student = dbm.get_student(student_id)
+    if student is None:
+        session.pop("pending_reset_student_id", None)
+        return redirect(url_for("forgot_password"))
+
+    if request.method == "POST":
+        otp = request.form.get("otp", "").strip()
+        password = request.form.get("password", "")
+        confirm_password = request.form.get("confirm_password", "")
+        record = dbm.get_email_otp(student_id, "reset")
+
+        if not record:
+            flash("No active reset code was found. Please request another code.", "error")
+        elif record["attempts"] >= 5:
+            dbm.delete_email_otp(student_id, "reset")
+            session.pop("pending_reset_student_id", None)
+            flash("Too many incorrect attempts. Please request another code.", "error")
+            return redirect(url_for("forgot_password"))
+        else:
+            dbm.increment_email_otp_attempts(record["id"])
+            expiry = datetime.strptime(
+                record["expires_at"], "%Y-%m-%d %H:%M:%S"
+            ).replace(tzinfo=timezone.utc)
+
+            if datetime.now(timezone.utc) > expiry:
+                dbm.delete_email_otp(student_id, "reset")
+                flash("Your code has expired. Please request another one.", "error")
+            elif not re.fullmatch(r"[0-9]{6}", otp) or not check_password_hash(record["otp_hash"], otp):
+                flash("Incorrect verification code. Please try again.", "error")
+            elif len(password) < MIN_PASSWORD_LENGTH or len(password) > 100:
+                flash(f"Password must be between {MIN_PASSWORD_LENGTH} and 100 characters.", "error")
+            elif password != confirm_password:
+                flash("The passwords do not match.", "error")
+            else:
+                dbm.update_student_password(
+                    student_id, generate_password_hash(password)
+                )
+                dbm.delete_email_otp(student_id, "reset")
+                session.pop("pending_reset_student_id", None)
+                flash("Your password has been reset. Please log in.", "success")
+                return redirect(url_for("login"))
+
+    return render_template("reset_password.html", min_password=MIN_PASSWORD_LENGTH)
 
 
 @app.post("/logout")

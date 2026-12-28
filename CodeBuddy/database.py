@@ -135,28 +135,60 @@ def init_db(app):
         completed_at TEXT NOT NULL
     );
     """)
+
+    # Authentication fields for parent/guardian email verification.
+    student_columns = {
+        row[1] for row in conn.execute("PRAGMA table_info(students)")
+    }
+
+    if "guardian_email" not in student_columns:
+        conn.execute("ALTER TABLE students ADD COLUMN guardian_email TEXT")
+
+    if "email_verified" not in student_columns:
+        conn.execute(
+            "ALTER TABLE students ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0"
+        )
+
+    conn.execute("""
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_students_guardian_email
+        ON students(guardian_email COLLATE NOCASE)
+        WHERE guardian_email IS NOT NULL
+    """)
+
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS email_otps (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+            purpose TEXT NOT NULL CHECK (purpose IN ('signup', 'reset', 'change_email')),
+            otp_hash TEXT NOT NULL,
+            expires_at TEXT NOT NULL,
+            attempts INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL
+        )
+    """)
+
     conn.commit()
     conn.close()
 
 
 # Students
 
-def create_student(name, username, age, password_hash):
+def create_student(name, username, age, password_hash, guardian_email=None):
     db = get_db()
     if is_postgres():
         cur = db.execute(
             """INSERT INTO students
-            (name, username, password_hash, age, xp, created_at)
-            VALUES (?, ?, ?, ?, 0, ?) RETURNING id""",
-            (name, username, password_hash, age, utc_now()),
+            (name, username, password_hash, age, xp, created_at, guardian_email)
+            VALUES (?, ?, ?, ?, 0, ?, ?) RETURNING id""",
+            (name, username, password_hash, age, utc_now(), guardian_email),
         )
         new_id = cur.fetchone()["id"]
     else:
         cur = db.execute(
             """INSERT INTO students
-            (name, username, password_hash, age, xp, created_at)
-            VALUES (?, ?, ?, ?, 0, ?)""",
-            (name, username, password_hash, age, utc_now()),
+            (name, username, password_hash, age, xp, created_at, guardian_email)
+            VALUES (?, ?, ?, ?, 0, ?, ?)""",
+            (name, username, password_hash, age, utc_now(), guardian_email),
         )
         new_id = cur.lastrowid
     db.commit()
@@ -388,3 +420,72 @@ def is_integrity_error(error):
         import psycopg
         return isinstance(error, psycopg.IntegrityError)
     return False
+
+
+# Parent/guardian email verification and password-reset helpers
+
+def get_student_by_guardian_email(email):
+    return get_db().execute(
+        "SELECT * FROM students WHERE LOWER(guardian_email) = LOWER(?)",
+        (email.strip(),),
+    ).fetchone()
+
+
+def create_email_otp(student_id, purpose, otp_hash, expires_at):
+    db = get_db()
+    db.execute(
+        "DELETE FROM email_otps WHERE student_id = ? AND purpose = ?",
+        (student_id, purpose),
+    )
+    db.execute(
+        """INSERT INTO email_otps
+        (student_id, purpose, otp_hash, expires_at, attempts, created_at)
+        VALUES (?, ?, ?, ?, 0, ?)""",
+        (student_id, purpose, otp_hash, expires_at, utc_now()),
+    )
+    db.commit()
+
+
+def get_email_otp(student_id, purpose):
+    return get_db().execute(
+        """SELECT * FROM email_otps
+        WHERE student_id = ? AND purpose = ?
+        ORDER BY id DESC LIMIT 1""",
+        (student_id, purpose),
+    ).fetchone()
+
+
+def increment_email_otp_attempts(otp_id):
+    db = get_db()
+    db.execute(
+        "UPDATE email_otps SET attempts = attempts + 1 WHERE id = ?",
+        (otp_id,),
+    )
+    db.commit()
+
+
+def delete_email_otp(student_id, purpose):
+    db = get_db()
+    db.execute(
+        "DELETE FROM email_otps WHERE student_id = ? AND purpose = ?",
+        (student_id, purpose),
+    )
+    db.commit()
+
+
+def verify_guardian_email(student_id):
+    db = get_db()
+    db.execute(
+        "UPDATE students SET email_verified = 1 WHERE id = ?",
+        (student_id,),
+    )
+    db.commit()
+
+
+def update_student_password(student_id, password_hash):
+    db = get_db()
+    db.execute(
+        "UPDATE students SET password_hash = ? WHERE id = ?",
+        (password_hash, student_id),
+    )
+    db.commit()

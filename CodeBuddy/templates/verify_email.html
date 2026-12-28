@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Verify email | CodeBuddy{% endblock %}
+
+{% block content %}
+<section class="auth-card">
+  <div class="auth-mascot" aria-hidden="true">📧</div>
+  <h1>Verify guardian email</h1>
+  <p class="muted">Enter the six-digit code sent to the parent or guardian email address.</p>
+  <p><strong>{{ email }}</strong></p>
+
+  <form method="post" action="{{ url_for('verify_email') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="otp">Verification code</label>
+    <input id="otp" name="otp" type="text"
+           inputmode="numeric" pattern="[0-9]{6}"
+           maxlength="6" minlength="6" autocomplete="one-time-code"
+           required>
+
+    <button class="btn btn-yellow btn-big" type="submit">
+      Verify email
+    </button>
+  </form>
+
+  <p class="privacy-note">
+    Your verification code expires after 10 minutes. Never share it with anyone.
+  </p>
+</section>
+{% endblock %}

@@ -20,3 +20,6 @@ instance/*.sqlite3
 
 # OS files
 .DS_Store
+
+# Authentication backups
+*.auth-backup
