@@ -36,6 +36,7 @@
         <li><a href="{{ url_for('robot') }}" class="{{ 'active' if page == 'robot' }}" data-i18n="nav.robot">🤖 Robot</a></li>
         <li><a href="{{ url_for('futurelab') }}" class="{{ 'active' if page == 'futurelab' }}" data-i18n="nav.futurelab">🚀 FutureLab</a></li>
         <li><a href="{{ url_for('rewards') }}" class="{{ 'active' if page == 'rewards' }}" data-i18n="nav.rewards">🏅 Rewards</a></li>
+        <li><a href="https://github.com/nischalkarki2/CodeBuddy/releases/latest/download/app-debug.apk" class="nav-cta">📱 Download App</a></li>
         {% if student %}
           <li><a href="{{ url_for('pet') }}" class="{{ 'active' if page == 'pet' }}" data-i18n="nav.pet">🐾 My Pet</a></li>
           <li><a href="{{ url_for('profile') }}" class="{{ 'active' if page == 'profile' }}" data-i18n="nav.profile">👤 Profile</a></li>
