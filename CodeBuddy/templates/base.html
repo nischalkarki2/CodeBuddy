@@ -23,16 +23,22 @@
       <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">
         <span class="sr-only">Open menu</span>☰
       </button>
+      <select id="language-select" aria-label="Choose language">
+          <option value="en">🇬🇧 English</option>
+          <option value="ne">🇳🇵 नेपाली</option>
+          <option value="hi">🇮🇳 हिन्दी</option>
+        </select>
       <ul class="nav-links" id="nav-links">
         {% set page = request.endpoint %}
-        <li><a href="{{ url_for('index') }}" class="{{ 'active' if page == 'index' }}">🏠 Home</a></li>
-        <li><a href="{{ url_for('codelab') }}" class="{{ 'active' if page == 'codelab' }}">💻 Code Lab</a></li>
-        <li><a href="{{ url_for('quiz') }}" class="{{ 'active' if page == 'quiz' }}">❓ Quiz</a></li>
-        <li><a href="{{ url_for('robot') }}" class="{{ 'active' if page == 'robot' }}">🤖 Robot</a></li>
-        <li><a href="{{ url_for('rewards') }}" class="{{ 'active' if page == 'rewards' }}">🏅 Rewards</a></li>
+        <li><a href="{{ url_for('index') }}" class="{{ 'active' if page == 'index' }}" data-i18n="nav.home">🏠 Home</a></li>
+        <li><a href="{{ url_for('codelab') }}" class="{{ 'active' if page == 'codelab' }}" data-i18n="nav.codelab">💻 Code Lab</a></li>
+        <li><a href="{{ url_for('quiz') }}" class="{{ 'active' if page == 'quiz' }}" data-i18n="nav.quiz">❓ Quiz</a></li>
+        <li><a href="{{ url_for('robot') }}" class="{{ 'active' if page == 'robot' }}" data-i18n="nav.robot">🤖 Robot</a></li>
+        <li><a href="{{ url_for('futurelab') }}" class="{{ 'active' if page == 'futurelab' }}" data-i18n="nav.futurelab">🚀 FutureLab</a></li>
+        <li><a href="{{ url_for('rewards') }}" class="{{ 'active' if page == 'rewards' }}" data-i18n="nav.rewards">🏅 Rewards</a></li>
         {% if student %}
-          <li><a href="{{ url_for('pet') }}" class="{{ 'active' if page == 'pet' }}">🐾 My Pet</a></li>
-          <li><a href="{{ url_for('profile') }}" class="{{ 'active' if page == 'profile' }}">👤 Profile</a></li>
+          <li><a href="{{ url_for('pet') }}" class="{{ 'active' if page == 'pet' }}" data-i18n="nav.pet">🐾 My Pet</a></li>
+          <li><a href="{{ url_for('profile') }}" class="{{ 'active' if page == 'profile' }}" data-i18n="nav.profile">👤 Profile</a></li>
           <li>
             <form method="post" action="{{ url_for('logout') }}" class="inline-form">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -66,6 +72,7 @@
 
   <div class="toast-area" id="toast-area" aria-live="polite"></div>
   <script src="{{ url_for('static', filename='script.js') }}"></script>
+  <script src="{{ url_for('static', filename='language.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

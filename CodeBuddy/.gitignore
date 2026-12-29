@@ -26,3 +26,4 @@ instance/*.sqlite3
 
 # Local environment secrets
 .enves
+instance/secret.key

@@ -375,6 +375,11 @@ def index():
 # ----------------------------------------------------------------------------
 # Pages: signup, login, logout
 # ----------------------------------------------------------------------------
+@app.route("/futurelab")
+def futurelab():
+    return render_template("futurelab.html")
+
+
 @app.route("/signup", methods=["GET", "POST"])
 def signup():
     if g.student:

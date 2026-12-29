@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}FutureLab | CodeBuddy{% endblock %}
+
+{% block content %}
+<div class="futurelab-page">
+
+  <section class="fl-hero">
+    <div class="fl-space-icon fl-planet">🪐</div>
+    <div class="fl-space-icon fl-rocket">🚀</div>
+
+    <div class="fl-mascot">
+      <img src="{{ url_for('static', filename='images/mascot.svg') }}" alt="CodeBuddy robot mascot">
+    </div>
+
+    <div class="fl-hero-content">
+      <div class="fl-title">Future<span>Lab</span></div>
+      <div class="fl-ribbon">⭐ New adventures are coming! ⭐</div>
+      <p class="fl-tagline">Explore <span>•</span> Learn <span>•</span> Create with AI</p>
+    </div>
+  </section>
+
+  <section class="fl-playlists">
+
+    <article class="fl-card fl-blue">
+      <div class="fl-number">PLAYLIST 01</div>
+      <h2>AI Around Us</h2>
+      <p>Discover how AI is everywhere!</p>
+      <div class="fl-illustration">
+        <span>🌍</span><span>🏠</span><span>🚗</span>
+        <span class="fl-card-robot">🤖</span>
+      </div>
+      <time datetime="2027-01-29">📅 2027-01-29</time>
+      <div class="fl-coming">🔒 COMING SOON</div>
+    </article>
+
+    <article class="fl-card fl-orange">
+      <div class="fl-number">PLAYLIST 02</div>
+      <h2>AI Meets School</h2>
+      <p>Make learning smarter and fun!</p>
+      <div class="fl-illustration">
+        <span>📚</span><span>💡</span><span>🎓</span>
+        <span class="fl-card-robot">🤖</span>
+      </div>
+      <time datetime="2027-02-12">📅 2027-02-12</time>
+      <div class="fl-coming">🔒 COMING SOON</div>
+    </article>
+
+    <article class="fl-card fl-green">
+      <div class="fl-number">PLAYLIST 03</div>
+      <h2>Create with AI</h2>
+      <p>Turn your ideas into amazing creations!</p>
+      <div class="fl-illustration">
+        <span>🎨</span><span>💡</span><span>🖥️</span>
+        <span class="fl-card-robot">🤖</span>
+      </div>
+      <time datetime="2027-02-26">📅 2027-02-26</time>
+      <div class="fl-coming">🔒 COMING SOON</div>
+    </article>
+
+  </section>
+
+  <div class="fl-footer">
+    ⭐ Be ready for the next big step in your coding journey! ⭐
+  </div>
+
+</div>
+{% endblock %}
